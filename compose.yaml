@@ -1,0 +1,43 @@
+name: medgarant
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: ${DB_PASS:-demo_local}
+    volumes:
+      - meddata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://demo:${DB_PASS:-demo_local}@db/demo
+      SLA_MIN: ${SLA_MIN:-30}
+      PROVIDER: ${PROVIDER:-mock}
+      ENABLE_NETWORK: ${ENABLE_NETWORK:-0}
+      MODEL: ${MODEL:-rules-1}
+      MODEL_URL: ${MODEL_URL:-http://host.docker.internal:11434}
+      MODEL_KEY: ${MODEL_KEY:-}
+      INTERVIEW_PROVIDER: ${INTERVIEW_PROVIDER:-${PROVIDER:-mock}}
+      INTERVIEW_MODEL: ${INTERVIEW_MODEL:-${MODEL:-rules-1}}
+      CRITIC_PROVIDER: ${CRITIC_PROVIDER:-${PROVIDER:-mock}}
+      CRITIC_MODEL: ${CRITIC_MODEL:-${MODEL:-rules-1}}
+      ANALYST_PROVIDER: ${ANALYST_PROVIDER:-${PROVIDER:-mock}}
+      ANALYST_MODEL: ${ANALYST_MODEL:-${MODEL:-rules-1}}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PORT:-8077}:8077"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8077/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  meddata:

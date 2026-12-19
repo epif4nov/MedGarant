@@ -1,0 +1,27 @@
+{
+  "name": "medgarant",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build frontend",
+    "check": "tsc --noEmit",
+    "lint": "eslint frontend/src",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "lucide-react": "0.562.0",
+    "@fontsource-variable/manrope": "5.2.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3",
+    "vite": "6.4.3",
+    "eslint": "9.39.1",
+    "typescript-eslint": "8.50.0",
+    "prettier": "3.7.4"
+  }
+}
